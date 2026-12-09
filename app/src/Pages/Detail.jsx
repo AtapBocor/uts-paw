@@ -37,8 +37,12 @@ export default function Detail() {
         </button>
 
         <button
-          onClick={() => {
-            hapus(wisata.id)
+          onClick={async () => {
+            try {
+              await hapus(wisata.id)
+            } catch {
+              // tetap kembali ke koleksi; item yang gagal dihapus terlihat lagi di daftar
+            }
             navigate('/koleksi')
           }}
         >

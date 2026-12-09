@@ -4,17 +4,17 @@ import { useNavigate } from 'react-router-dom'
 import useKoleksi from '../Hooks/useKoleksi.js'
 
 export default function Tambah() {
-  const { tambah } = useKoleksi()
+  const { tambah, kategori } = useKoleksi()
   const navigate = useNavigate()
 
   const [judul, setJudul] = useState('')
-  const [kategori, setKategori] = useState('')
+  const [kategoriId, setKategoriId] = useState('')
   const [kabupaten, setKabupaten] = useState('')
   const [hargaTiket, setHargaTiket] = useState('')
   const [jamBuka, setJamBuka] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
     if (!judul.trim()) {
@@ -22,15 +22,18 @@ export default function Tambah() {
       return
     }
 
-    tambah({
-      judul: judul.trim(),
-      kategori,
-      kabupaten,
-      hargaTiket: Number(hargaTiket),
-      jamBuka
-    })
-
-    navigate('/koleksi')
+    try {
+      await tambah({
+        judul: judul.trim(),
+        kategori_id: Number(kategoriId),
+        kabupaten,
+        hargaTiket: Number(hargaTiket),
+        jamBuka
+      })
+      navigate('/koleksi')
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   return (
@@ -54,13 +57,19 @@ export default function Tambah() {
 
         <div>
           <label htmlFor="kategori">Kategori</label>
-          <input
+          <select
             id="kategori"
             name="kategori"
-            type="text"
-            value={kategori}
-            onChange={(e) => setKategori(e.target.value)}
-          />
+            value={kategoriId}
+            onChange={(e) => setKategoriId(e.target.value)}
+          >
+            <option value="">Pilih kategori</option>
+            {kategori.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>
